@@ -1,0 +1,128 @@
+// A Measure Table
+Total Returns =
+COUNTROWS(Returns)
+
+// A Measure Table
+Quantity Sold =
+SUM(Sales[OrderQuantity])
+
+// A Measure Table
+Returns Quantity =
+SUM(Returns[ReturnQuantity])
+
+// A Measure Table
+Returns Rate =
+[Returns Quantity]/[Quantity Sold]
+
+// A Measure Table
+Avg Retail Price =
+AVERAGE(Products_Lookup[ProductPrice])
+
+// A Measure Table
+Total Orders =
+DISTINCTCOUNT(Sales[OrderNumber])
+
+// A Measure Table
+Weekend orders =
+CALCULATE('A Measure Table'[Total Orders],Calendar_Lookup[Weekend]="weekend")
+
+// A Measure Table
+weekday  orders =
+CALCULATE('A Measure Table'[Total Orders],Calendar_Lookup[Weekend]="weekday")
+
+// A Measure Table
+Total order by line =
+COUNTROWS(Sales)
+
+// A Measure Table
+All orders by line =
+CALCULATE('A Measure Table'[Total order by line],ALL(Sales))
+
+// A Measure Table
+% of all orders by line =
+'A Measure Table'[Total order by line]/ 'A Measure Table'[All orders by line]
+
+// A Measure Table
+Over all Avg =
+CALCULATE('A Measure Table'[Avg Retail Price],ALL(Products_Lookup))
+
+// A Measure Table
+High Ticket Order Lines =
+CALCULATE([Total order by line],FILTER(Products_Lookup,Products_Lookup[ProductPrice]>[Over all Avg]))
+
+// A Measure Table
+Total Revenue Measure =
+SUMX(Sales,Sales[Price]*Sales[OrderQuantity])
+
+// A Measure Table
+YTD Revenue =
+CALCULATE('A Measure Table'[Total Revenue Measure],DATESYTD(Calendar_Lookup[Date]))
+
+// A Measure Table
+Previous Month Revenue =
+CALCULATE('A Measure Table'[Total Revenue Measure],DATEADD(Calendar_Lookup[Date],-1,MONTH))
+
+// A Measure Table
+Revenue Target =
+[Previous Month Revenue]*1.1
+
+// A Measure Table
+10-Day Rolling Revenue =
+CALCULATE('A Measure Table'[Total Revenue Measure],DATESINPERIOD(Calendar_Lookup[Date],MAX(Calendar_Lookup[Date]),-10,DAY))
+
+// A Measure Table
+Product Models =
+DISTINCTCOUNT(Products_Lookup[ModelName])
+
+// A Measure Table
+All Returns =
+CALCULATE([Total Returns],ALL(Returns))
+
+// A Measure Table
+% All Returns =
+'A Measure Table'[Total Returns]/'A Measure Table'[All Returns]
+
+// A Measure Table
+Bikes Returns =
+CALCULATE('A Measure Table'[Total Returns],Product_Category_Lookup[CategoryName]="Bikes")
+
+// A Measure Table
+Total cost Measure =
+SUMX(Sales,RELATED(Products_Lookup[ProductCost]) *Sales[OrderQuantity])
+
+// A Measure Table
+Total Profit =
+'A Measure Table'[Total Revenue Measure] - 'A Measure Table'[Total cost Measure]
+
+// A Measure Table
+Previous Month Orders =
+CALCULATE([Total order by line],DATEADD(Calendar_Lookup[Date],-1,MONTH))
+
+// A Measure Table
+Order Target =
+[Previous Month Orders]*1.1
+
+// A Measure Table
+Previous Month Returns =
+CALCULATE( 'A Measure Table'[Total Returns],DATEADD(Calendar_Lookup[Date],-1,MONTH))
+
+// A Measure Table
+90-day Rolling Profit =
+CALCULATE('A Measure Table'[Total Profit],DATESINPERIOD(Calendar_Lookup[Date],MAX(Calendar_Lookup[Date]),-90,DAY))
+
+// Price Adjustment( %)
+Valeur Price Adjustment( %)  =
+SELECTEDVALUE('Price Adjustment( %)'[Price Adjustment( %) ], 0)
+
+// A Measure Table
+Adjusted Price =
+'A Measure Table'[Avg Retail Price] * (1+'Price Adjustment( %)'[Valeur Price Adjustment( %) ])
+
+// A Measure Table
+Total Adjusted Revenue  Measure =
+SUMX(Sales,'A Measure Table'[Adjusted Price]*Sales[OrderQuantity])
+
+// A Measure Table
+Adjusted Profit =
+'A Measure Table'[Total Adjusted Revenue  Measure]-'A Measure Table'[Total cost Measure]
+

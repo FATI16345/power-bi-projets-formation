@@ -1,0 +1,52 @@
+// Table : Sales
+QuantityType =
+IF(Sales[OrderQuantity]>1,"Multiple Item","Single Item")
+
+// Table : Calendar_Lookup
+Week Day =
+WEEKDAY(Calendar_Lookup[Date].[Date],2)
+
+// Table : Customers_Lookup
+Birth Day_cc =
+YEAR(Customers_Lookup[BirthDate])
+
+// Table : Customers_Lookup
+Age =
+DATEDIFF(Customers_Lookup[BirthDate],TODAY() ,YEAR)
+
+// Table : Customers_Lookup
+Parent =
+IF(Customers_Lookup[TotalChildren] >0,"Yes","No" )
+
+// Table : Calendar_Lookup
+Weekend =
+IF(Calendar_Lookup[Week Day]=6 || Calendar_Lookup[Week Day]=7 , "Weekend","Weekday")
+
+// Table : Customers_Lookup
+Full Name_cc =
+Customers_Lookup[Prefix] &" " & Customers_Lookup[FirstName]&" "& Customers_Lookup[LastName]
+
+// Table : Calendar_Lookup
+Short Month =
+UPPER((LEFT(Calendar_Lookup[Nom du mois],3)) )
+
+// Table : Sales
+Price =
+RELATED(Products_Lookup[ProductPrice])
+
+// Table : Customers_Lookup
+Customer Priority =
+IF(Customers_Lookup[AnnualIncome]> 100000 , "Priority","Standard")
+
+// Table : Products_Lookup
+Price Point =
+IF(Products_Lookup[ProductPrice]>500 ,"High",IF(Products_Lookup[ProductPrice]>100,"Mid Range", "Low"))
+
+// Table : Calendar_Lookup
+Short Date =
+UPPER(LEFT(Calendar_Lookup[Nom du jour],3))
+
+// Table : Products_Lookup
+SKU Category =
+LEFT(Products_Lookup[ProductSKU],2)
+
