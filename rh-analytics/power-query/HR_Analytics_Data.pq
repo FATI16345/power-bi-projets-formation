@@ -1,0 +1,33 @@
+// Requête Power Query : HR Analytics Data
+let
+    Source = Csv.Document(File.Contents("C:\Data\Clustered HR Data\HR Analytics Data.csv"),[Delimiter=";", Columns=1, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+    #"Fractionner la colonne par délimiteur" = Table.SplitColumn(#"Type modifié", "Column1", Splitter.SplitTextByDelimiter("#(tab)", QuoteStyle.Csv), {"Column1.1", "Column1.2", "Column1.3", "Column1.4", "Column1.5", "Column1.6", "Column1.7", "Column1.8", "Column1.9", "Column1.10", "Column1.11", "Column1.12", "Column1.13", "Column1.14", "Column1.15", "Column1.16", "Column1.17", "Column1.18", "Column1.19", "Column1.20", "Column1.21", "Column1.22", "Column1.23", "Column1.24", "Column1.25", "Column1.26", "Column1.27", "Column1.28", "Column1.29", "Column1.30", "Column1.31", "Column1.32", "Column1.33", "Column1.34", "Column1.35"}),
+    #"Type modifié1" = Table.TransformColumnTypes(#"Fractionner la colonne par délimiteur",{{"Column1.1", type text}, {"Column1.2", type text}, {"Column1.3", type text}, {"Column1.4", type text}, {"Column1.5", type text}, {"Column1.6", type text}, {"Column1.7", type text}, {"Column1.8", type text}, {"Column1.9", type text}, {"Column1.10", type text}, {"Column1.11", type text}, {"Column1.12", type text}, {"Column1.13", type text}, {"Column1.14", type text}, {"Column1.15", type text}, {"Column1.16", type text}, {"Column1.17", type text}, {"Column1.18", type text}, {"Column1.19", type text}, {"Column1.20", type text}, {"Column1.21", type text}, {"Column1.22", type text}, {"Column1.23", type text}, {"Column1.24", type text}, {"Column1.25", type text}, {"Column1.26", type text}, {"Column1.27", type text}, {"Column1.28", type text}, {"Column1.29", type text}, {"Column1.30", type text}, {"Column1.31", type text}, {"Column1.32", type text}, {"Column1.33", type text}, {"Column1.34", type text}, {"Column1.35", type text}}),
+    #"En-têtes promus" = Table.PromoteHeaders(#"Type modifié1", [PromoteAllScalars=true]),
+    #"Type modifié2" = Table.TransformColumnTypes(#"En-têtes promus",{{"Age", Int64.Type}, {"Attrition", type text}, {"BusinessTravel", type text}, {"DailyRate", Int64.Type}, {"Department", type text}, {"DistanceFromHome", Int64.Type}, {"Education", Int64.Type}, {"EducationField", type text}, {"EmployeeCount", Int64.Type}, {"EmployeeNumber", Int64.Type}, {"EnvironmentSatisfaction", Int64.Type}, {"Gender", type text}, {"HourlyRate", Int64.Type}, {"JobInvolvement", Int64.Type}, {"JobLevel", Int64.Type}, {"JobRole", type text}, {"JobSatisfaction", Int64.Type}, {"MaritalStatus", type text}, {"MonthlyIncome", Int64.Type}, {"MonthlyRate", Int64.Type}, {"NumCompaniesWorked", Int64.Type}, {"Over18", type text}, {"OverTime", type text}, {"PercentSalaryHike", Int64.Type}, {"PerformanceRating", Int64.Type}, {"RelationshipSatisfaction", Int64.Type}, {"StandardHours", Int64.Type}, {"StockOptionLevel", Int64.Type}, {"TotalWorkingYears", Int64.Type}, {"TrainingTimesLastYear", Int64.Type}, {"WorkLifeBalance", Int64.Type}, {"YearsAtCompany", Int64.Type}, {"YearsInCurrentRole", Int64.Type}, {"YearsSinceLastPromotion", Int64.Type}, {"YearsWithCurrManager", Int64.Type}}),
+    #"Lignes filtrées2" = Table.SelectRows(#"Type modifié2", each true),
+    #"Lignes filtrées" = Table.SelectRows(#"Lignes filtrées2", each true),
+    #"Colonne conditionnelle ajoutée" = Table.AddColumn(#"Lignes filtrées", "Promotion Status ", each if [YearsSinceLastPromotion] >= 10 then "Due For Promotion " else "Not Due "),
+    #"Lignes filtrées1" = Table.SelectRows(#"Colonne conditionnelle ajoutée", each true),
+    #"Type modifié3" = Table.TransformColumnTypes(#"Lignes filtrées1",{{"Promotion Status ", type text}}),
+    #"Duplication de la colonne" = Table.AddColumn(#"Type modifié3", "Service years", each [YearsAtCompany], type number),
+    #"Colonnes supprimées" = Table.RemoveColumns(#"Duplication de la colonne",{"Service years"}),
+    #"Colonne fusionnée insérée" = Table.AddColumn(#"Colonnes supprimées", "Service years ", each Text.Combine({Text.From([YearsAtCompany], "fr-FR"), " year"}), type text),
+    #"Colonne fusionnée insérée1" = Table.AddColumn(#"Colonne fusionnée insérée", "Job Levels", each Text.Combine({"Level ", Text.From([JobLevel], "fr-FR")}), type text),
+    #"Colonne conditionnelle ajoutée1" = Table.AddColumn(#"Colonne fusionnée insérée1", "Retreanchment status", each if [YearsAtCompany] >= 18 then "Will be retreachned" else "On services"),
+    #"Lignes filtrées3" = Table.SelectRows(#"Colonne conditionnelle ajoutée1", each true),
+    #"Colonne conditionnelle ajoutée2" = Table.AddColumn(#"Lignes filtrées3", "Distance status ", each if [DistanceFromHome] >= 20 then "Very far" else if [DistanceFromHome] >= 10 then "Close" else "Very close"),
+    #"Type modifié4" = Table.TransformColumnTypes(#"Colonne conditionnelle ajoutée2",{{"Distance status ", type text}, {"Retreanchment status", type text}}),
+    #"Colonnes renommées" = Table.RenameColumns(#"Type modifié4",{{"Distance status ", "Distance status"}}),
+    #"Lignes filtrées4" = Table.SelectRows(#"Colonnes renommées", each true),
+    #"Requêtes fusionnées" = Table.NestedJoin(#"Lignes filtrées4", {"EmployeeNumber"}, #"HR employee data", {"EmployeeNumber"}, "HR employee data", JoinKind.LeftOuter),
+    #"HR employee data développé" = Table.ExpandTableColumn(#"Requêtes fusionnées", "HR employee data", {"Emplyee name"}, {"Emplyee name"}),
+    #"Valeur remplacée" = Table.ReplaceValue(#"HR employee data développé","Will be retreachned","will be retrenched",Replacer.ReplaceText,{"Retreanchment status"}),
+    #"Colonnes renommées1" = Table.RenameColumns(#"Valeur remplacée",{{"Retreanchment status", "Retrenchment status"}}),
+    #"Lignes filtrées5" = Table.SelectRows(#"Colonnes renommées1", each true),
+    #"Colonne conditionnelle ajoutée3" = Table.AddColumn(#"Lignes filtrées5", "Job Satisfaction ", each if [JobSatisfaction] <= 2 then "High" else if [JobSatisfaction] = 3 then "Medium" else "Low"),
+    #"Colonne conditionnelle ajoutée4" = Table.AddColumn(#"Colonne conditionnelle ajoutée3", "Performance Rating ", each if [PerformanceRating] = 3 then "High Rating" else "Low Rating "),
+    #"Type modifié5" = Table.TransformColumnTypes(#"Colonne conditionnelle ajoutée4",{{"Performance Rating ", type text}, {"Job Satisfaction ", type text}})
+in
+    #"Type modifié5"
