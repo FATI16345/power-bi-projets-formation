@@ -1,0 +1,20 @@
+// All-Data
+Latest Month Wait list =
+CALCULATE(SUM('All-Data'[Total]),'All-Data'[Archive_Date]=MAX('All-Data'[Archive_Date]))
+
+// All-Data
+PY Latest Month Wait List =
+CALCULATE(SUM('All-Data'[Total]),'All-Data'[Archive_Date] =EDATE(MAX('All-Data'[Archive_Date]),-12))
+
+// All-Data
+Average wait list =
+AVERAGE('All-Data'[Total])
+
+// All-Data
+Mediane wait list =
+MEDIAN('All-Data'[Total])
+
+// All-Data
+Avg/Med wait list =
+SWITCH(VALUES('Calculate Methode'[Calc Methode]) ,"Average",[Average wait list],"Mediane",[Mediane wait list])
+
