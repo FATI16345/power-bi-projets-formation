@@ -1,0 +1,68 @@
+// All Measeares
+Total Emp =
+COUNTROWS('HR Analytics Data')
+
+// All Measeares
+Male =
+CALCULATE([Total Emp],'HR Analytics Data'[Gender]="male")
+
+// All Measeares
+Female =
+CALCULATE([Total Emp],'HR Analytics Data'[Gender]="female")
+
+// All Measeares
+% male =
+DIVIDE([Male],[Total Emp],0)
+
+// All Measeares
+% female =
+DIVIDE([Female],[Total Emp],0)
+
+// All Measeares
+Due for promotion =
+CALCULATE([Total Emp],'HR Analytics Data'[Promotion Status ] = "due for promotion")
+
+// All Measeares
+Not Due =
+CALCULATE([Total Emp],'HR Analytics Data'[Promotion Status ]="not due")
+
+// All Measeares
+% Not due =
+DIVIDE([Not Due],[Total Emp],0)
+
+// All Measeares
+% Due for promotion =
+DIVIDE([Due for promotion],[Total Emp],0)
+
+// All Measeares
+On service =
+IF( ISBLANK(CALCULATE([Total Emp],'HR Analytics Data'[Retrenchment status]="On services")),0,CALCULATE([Total Emp],'HR Analytics Data'[Retrenchment status]="On services"))
+
+// All Measeares
+% on service =
+DIVIDE( [On service],[Total Emp],0)
+
+// All Measeares
+% will be retreachment =
+DIVIDE( [will be retrenched], [Total Emp],0)
+
+// All Measeares
+will be retrenched =
+IF(ISBLANK(CALCULATE( [Total Emp],'HR Analytics Data'[Retrenchment status]= "will be retrenched" )) , 0 ,CALCULATE( [Total Emp],'HR Analytics Data'[Retrenchment status]= "will be retrenched" ))
+
+// All Measeares
+High Rating =
+CALCULATE( [Total Emp],'HR Analytics Data'[Performance Rating ]="High Rating" )
+
+// All Measeares
+% High Rating =
+DIVIDE([High Rating],[Total Emp],0 )
+
+// All Measeares
+Low Rating =
+CALCULATE([Total Emp],'HR Analytics Data'[Performance Rating ] = "Low Rating" )
+
+// All Measeares
+% Low Rating =
+DIVIDE( [Low Rating],[Total Emp],0 )
+
