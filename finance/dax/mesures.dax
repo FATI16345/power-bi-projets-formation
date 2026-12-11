@@ -1,0 +1,58 @@
+// All measures
+# Transaction =
+COUNTROWS(financials )
+
+// All measures
+Canada Trans =
+CALCULATE([# Transaction],financials[Country] = "canada" )
+
+// All measures
+Gross Sales =
+SUMX(financials , 
+ financials[Units Sold]*financials[Sale Price] 
+ )
+
+// All measures
+Total Discount =
+SUM(financials[Discounts] )
+
+// All measures
+Net Sales =
+[Gross Sales]-[Total Discount]
+
+// All measures
+COGS =
+SUMX(financials , 
+ financials[Units Sold]*financials[Manufacturing Price] 
+ )
+
+// All measures
+Total Profit =
+[Net Sales]-[COGS]
+
+// All measures
+Profit Negative =
+VAR VProfit = [Total Profit]
+VAR VResult = IF(VProfit<0,VProfit,0)
+
+RETURN
+VResult
+
+// All measures
+Profit Positif =
+VAR VProfit = [Total Profit]
+
+RETURN
+ IF(VProfit>0,VProfit,0)
+
+// All measures
+Conditional Formatting =
+VAR VProfit = [Total Profit]
+
+RETURN
+SWITCH(
+    TRUE(),
+    VProfit>0,"#8250C4",
+    VProfit<0,"#E755BD"
+)
+
